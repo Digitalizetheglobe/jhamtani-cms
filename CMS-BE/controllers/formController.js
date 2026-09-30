@@ -1,13 +1,15 @@
 const { DynamicForm, FormSubmission } = require('../models/DynamicForm');
-const { validateFormData } = require('../utils/formValidator');
-const EmailTemplate = require('../models/EmailTemplate');
-const nodemailer = require('nodemailer');
+const { defaultEmailSettings, sendSubmissionEmail } = require('../utils/mailer');
 
 // Form Management Controllers
 exports.createForm = async (req, res) => {
   try {
     const newForm = new DynamicForm({
       ...req.body,
+      emailSettings: {
+        ...defaultEmailSettings(),
+        ...(req.body.emailSettings || {}),
+      },
       createdBy: req.user ? req.user._id : null
     });
     
@@ -182,35 +184,18 @@ exports.submitForm = async (req, res) => {
       userAgent: req.get('User-Agent')
     });
 
-    // Check if email notifications are enabled
-    if (form.emailSettings.sendEmailOnSubmission) {
-      const emailTemplate = await EmailTemplate.findById(form.emailSettings.emailTemplateId);
-      if (emailTemplate) {
-        // Replace placeholders in the email body with submission data
-        let emailBody = emailTemplate.body;
-        for (const key in data) {
-          emailBody = emailBody.replace(`{{${key}}}`, data[key]);
-        }
-
-        // Send the email
-        const transporter = nodemailer.createTransport({
-          service: 'gmail', // Use your email service
-          auth: {
-            user: process.env.EMAIL_USER,
-            pass: process.env.EMAIL_PASS
-          }
-        });
-
-        await transporter.sendMail({
-          from: process.env.EMAIL_USER,
-          to: form.emailSettings.recipientEmails.join(','),
-          subject: emailTemplate.subject,
-          html: emailBody
-        });
-      }
+    let emailResult = { sent: false };
+    try {
+      emailResult = await sendSubmissionEmail({ form, data });
+    } catch (emailError) {
+      console.error('Form submission email failed:', emailError.message);
+      emailResult = { sent: false, reason: emailError.message };
     }
 
-    res.status(201).json(submission);
+    res.status(201).json({
+      ...submission.toObject(),
+      emailSent: emailResult.sent,
+    });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
