@@ -19,6 +19,7 @@ const FormManagementDashboard = () => {
   const [formToDelete, setFormToDelete] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [filter, setFilter] = useState('all');
+  const [duplicatingId, setDuplicatingId] = useState(null);
   const navigate = useNavigate();
 
   // Fetch all forms
@@ -65,6 +66,33 @@ const FormManagementDashboard = () => {
   const closeDeleteDialog = () => {
     setDeleteDialogOpen(false);
     setFormToDelete(null);
+  };
+
+  const duplicateForm = async (form) => {
+    setDuplicatingId(form._id);
+    setError(null);
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/forms/forms/${form._id}/duplicate`, {
+        method: 'POST',
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || 'Failed to duplicate form');
+      }
+
+      const copy = {
+        ...data.data,
+        fields: data.data.fields || [],
+        submissions: [],
+        submissionCount: 0,
+      };
+      setForms((current) => [copy, ...(Array.isArray(current) ? current : [])]);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setDuplicatingId(null);
+    }
   };
 
   const confirmDelete = async () => {
@@ -214,6 +242,14 @@ const FormManagementDashboard = () => {
                   className="cms-btn-primary !px-4"
                 >
                   Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => duplicateForm(form)}
+                  disabled={duplicatingId === form._id}
+                  className="cms-btn-outline !px-4 disabled:opacity-60"
+                >
+                  {duplicatingId === form._id ? 'Copying...' : 'Duplicate'}
                 </button>
                 <button
                   type="button"

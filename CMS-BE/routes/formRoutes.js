@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const {
   createForm,
+  duplicateForm,
   getAllForms,
   getFormById,
   getFormByPage,
@@ -15,6 +16,7 @@ const {
 
 router.get('/forms', getAllForms);
 router.post('/forms', createForm);
+router.post('/forms/:id/duplicate', duplicateForm);
 router.get('/forms/:id', getFormById);
 router.put('/forms/:id', updateForm);
 router.delete('/forms/:id', deleteForm);

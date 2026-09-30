@@ -26,6 +26,65 @@ exports.createForm = async (req, res) => {
   }
 };
 
+const uniqueCopyName = (base, taken, formatter) => {
+  let name = formatter(base, 1);
+  let index = 2;
+  while (taken.has(name)) {
+    name = formatter(base, index);
+    index += 1;
+  }
+  return name;
+};
+
+exports.duplicateForm = async (req, res) => {
+  try {
+    const form = await DynamicForm.findById(req.params.id);
+    if (!form) {
+      return res.status(404).json({
+        success: false,
+        message: 'Form not found'
+      });
+    }
+
+    const source = form.toObject();
+    const existingForms = await DynamicForm.find();
+    const takenTitles = new Set(existingForms.map((item) => item.title));
+    const takenPages = new Set(existingForms.map((item) => item.page));
+
+    const title = uniqueCopyName(source.title, takenTitles, (base, index) =>
+      index === 1 ? `${base} (Copy)` : `${base} (Copy ${index})`
+    );
+    const pageBase = `${String(source.page || 'form').trim()}-copy`;
+    const page = uniqueCopyName(pageBase, takenPages, (base, index) =>
+      index === 1 ? base : `${base}-${index}`
+    );
+
+    const duplicate = new DynamicForm({
+      title,
+      description: source.description || '',
+      page,
+      fields: Array.isArray(source.fields) ? source.fields : [],
+      emailSettings: {
+        ...defaultEmailSettings(),
+        ...(source.emailSettings || {}),
+      },
+      isActive: false,
+      createdBy: req.user ? req.user._id : null
+    });
+
+    const savedForm = await duplicate.save();
+    res.status(201).json({
+      success: true,
+      data: savedForm
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
 exports.getAllForms = async (req, res) => {
   try {
     const forms = await DynamicForm.find();

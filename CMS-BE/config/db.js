@@ -32,7 +32,15 @@ const connectDB = async () => {
 
     console.log(`PostgreSQL connected (${process.env.DB_NAME || 'jhamtani'})`);
   } catch (err) {
-    console.error('PostgreSQL connection failed', err.message);
+    console.error('PostgreSQL connection failed:', err);
+    console.error('Error details:', {
+      message: err.message,
+      name: err.name,
+      stack: err.stack,
+      code: err.code,
+      errno: err.errno,
+      sql: err.sql,
+    });
     process.exit(1);
   }
 };
