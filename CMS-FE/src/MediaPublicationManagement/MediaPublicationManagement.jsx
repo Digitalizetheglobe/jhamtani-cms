@@ -46,10 +46,7 @@ const MediaPublicationManagement = () => {
     setLoading(true);
     setError('');
     try {
-      let response = await fetch('/api/media-publications?limit=100');
-      if (!response.ok) {
-        response = await fetch(`${API_BASE_URL}/api/media-publications?limit=100`);
-      }
+      const response = await fetch(`${API_BASE_URL}/api/media-publications?limit=100`);
       if (!response.ok) throw new Error('Failed to load media publications');
       const data = await response.json();
       setItems(data.mediaArticles || []);

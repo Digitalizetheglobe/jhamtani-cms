@@ -48,10 +48,7 @@ const BrochureManagement = () => {
     setLoading(true);
     setError('');
     try {
-      let response = await fetch('/api/brochures?limit=100');
-      if (!response.ok) {
-        response = await fetch(`${API_BASE_URL}/api/brochures?limit=100`);
-      }
+      const response = await fetch(`${API_BASE_URL}/api/brochures?limit=100`);
       if (!response.ok) throw new Error('Failed to load brochures');
       const data = await response.json();
       setBrochures(data.brochures || []);

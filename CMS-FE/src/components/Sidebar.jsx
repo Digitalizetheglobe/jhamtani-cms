@@ -27,7 +27,9 @@ import {
   FaNewspaper,
   FaHardHat,
   FaEnvelopeOpenText,
-  FaBriefcase
+  FaBriefcase,
+  FaEye,
+  FaEyeSlash
 } from 'react-icons/fa';
 import logo2 from '../assets/jhamtani-logo.webp'
 import { changePassword } from '../api/authApi';
@@ -112,6 +114,11 @@ const Sidebar = () => {
     currentPassword: '',
     newPassword: '',
     confirmPassword: '',
+  });
+  const [showPasswordFields, setShowPasswordFields] = useState({
+    current: false,
+    next: false,
+    confirm: false,
   });
   const [passwordLoading, setPasswordLoading] = useState(false);
   const [passwordMessage, setPasswordMessage] = useState({ type: '', text: '' });
@@ -356,6 +363,7 @@ const Sidebar = () => {
     setShowPremiumModal(false);
     setShowChangePassword(false);
     setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+    setShowPasswordFields({ current: false, next: false, confirm: false });
     setPasswordMessage({ type: '', text: '' });
   };
 
@@ -673,6 +681,7 @@ const Sidebar = () => {
                           onClick={() => {
                             setShowChangePassword(false);
                             setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+                            setShowPasswordFields({ current: false, next: false, confirm: false });
                             setPasswordMessage({ type: '', text: '' });
                           }}
                           className="text-xs text-gray-400 hover:text-white"
@@ -685,50 +694,86 @@ const Sidebar = () => {
                         <label className="block text-xs text-[#C5A880] font-medium mb-1">
                           Current password
                         </label>
-                        <input
-                          type="password"
-                          value={passwordForm.currentPassword}
-                          onChange={(e) =>
-                            setPasswordForm((prev) => ({ ...prev, currentPassword: e.target.value }))
-                          }
-                          className="w-full rounded-lg bg-gray-900 border border-gray-600 text-white text-sm px-3 py-2 focus:outline-none focus:border-[#C5A880]"
-                          autoComplete="current-password"
-                          required
-                        />
+                        <div className="relative">
+                          <input
+                            type={showPasswordFields.current ? 'text' : 'password'}
+                            value={passwordForm.currentPassword}
+                            onChange={(e) =>
+                              setPasswordForm((prev) => ({ ...prev, currentPassword: e.target.value }))
+                            }
+                            className="w-full rounded-lg bg-gray-900 border border-gray-600 text-white text-sm px-3 py-2 pr-10 focus:outline-none focus:border-[#C5A880]"
+                            autoComplete="current-password"
+                            required
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setShowPasswordFields((prev) => ({ ...prev, current: !prev.current }))
+                            }
+                            aria-label={showPasswordFields.current ? 'Hide current password' : 'Show current password'}
+                            className="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 hover:text-white focus:outline-none"
+                          >
+                            {showPasswordFields.current ? <FaEyeSlash /> : <FaEye />}
+                          </button>
+                        </div>
                       </div>
 
                       <div>
                         <label className="block text-xs text-[#C5A880] font-medium mb-1">
                           New password
                         </label>
-                        <input
-                          type="password"
-                          value={passwordForm.newPassword}
-                          onChange={(e) =>
-                            setPasswordForm((prev) => ({ ...prev, newPassword: e.target.value }))
-                          }
-                          className="w-full rounded-lg bg-gray-900 border border-gray-600 text-white text-sm px-3 py-2 focus:outline-none focus:border-[#C5A880]"
-                          autoComplete="new-password"
-                          minLength={6}
-                          required
-                        />
+                        <div className="relative">
+                          <input
+                            type={showPasswordFields.next ? 'text' : 'password'}
+                            value={passwordForm.newPassword}
+                            onChange={(e) =>
+                              setPasswordForm((prev) => ({ ...prev, newPassword: e.target.value }))
+                            }
+                            className="w-full rounded-lg bg-gray-900 border border-gray-600 text-white text-sm px-3 py-2 pr-10 focus:outline-none focus:border-[#C5A880]"
+                            autoComplete="new-password"
+                            minLength={6}
+                            required
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setShowPasswordFields((prev) => ({ ...prev, next: !prev.next }))
+                            }
+                            aria-label={showPasswordFields.next ? 'Hide new password' : 'Show new password'}
+                            className="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 hover:text-white focus:outline-none"
+                          >
+                            {showPasswordFields.next ? <FaEyeSlash /> : <FaEye />}
+                          </button>
+                        </div>
                       </div>
 
                       <div>
                         <label className="block text-xs text-[#C5A880] font-medium mb-1">
                           Confirm new password
                         </label>
-                        <input
-                          type="password"
-                          value={passwordForm.confirmPassword}
-                          onChange={(e) =>
-                            setPasswordForm((prev) => ({ ...prev, confirmPassword: e.target.value }))
-                          }
-                          className="w-full rounded-lg bg-gray-900 border border-gray-600 text-white text-sm px-3 py-2 focus:outline-none focus:border-[#C5A880]"
-                          autoComplete="new-password"
-                          minLength={6}
-                          required
-                        />
+                        <div className="relative">
+                          <input
+                            type={showPasswordFields.confirm ? 'text' : 'password'}
+                            value={passwordForm.confirmPassword}
+                            onChange={(e) =>
+                              setPasswordForm((prev) => ({ ...prev, confirmPassword: e.target.value }))
+                            }
+                            className="w-full rounded-lg bg-gray-900 border border-gray-600 text-white text-sm px-3 py-2 pr-10 focus:outline-none focus:border-[#C5A880]"
+                            autoComplete="new-password"
+                            minLength={6}
+                            required
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setShowPasswordFields((prev) => ({ ...prev, confirm: !prev.confirm }))
+                            }
+                            aria-label={showPasswordFields.confirm ? 'Hide confirm new password' : 'Show confirm new password'}
+                            className="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 hover:text-white focus:outline-none"
+                          >
+                            {showPasswordFields.confirm ? <FaEyeSlash /> : <FaEye />}
+                          </button>
+                        </div>
                       </div>
 
                       {passwordMessage.text && (

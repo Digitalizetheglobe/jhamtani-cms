@@ -202,8 +202,8 @@ const GalleryPhotos = () => {
       }
 
       const url = editingPhoto
-        ? `/api/gallery-photos/${editingPhoto._id}`
-        : '/api/gallery-photos';
+        ? `${API_BASE_URL}/api/gallery-photos/${editingPhoto._id}`
+        : `${API_BASE_URL}/api/gallery-photos`;
 
       const method = editingPhoto ? 'PUT' : 'POST';
 
@@ -292,13 +292,8 @@ const GalleryPhotos = () => {
     }
 
     try {
-      const relativeUrl = `/api/gallery-photos/${id}`;
-      let response = await fetch(relativeUrl, { method: 'DELETE' });
-
-      if (!response.ok) {
-        const absoluteUrl = `${API_BASE_URL}/api/gallery-photos/${id}`;
-        response = await fetch(absoluteUrl, { method: 'DELETE' });
-      }
+      const deleteUrl = `${API_BASE_URL}/api/gallery-photos/${id}`;
+      const response = await fetch(deleteUrl, { method: 'DELETE' });
 
       if (response.ok) {
         fetchPhotos(currentPage);

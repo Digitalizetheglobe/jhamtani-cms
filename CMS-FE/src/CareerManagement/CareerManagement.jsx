@@ -126,10 +126,7 @@ const CareerManagement = () => {
     setLoading(true);
     setError('');
     try {
-      let response = await fetch('/api/careers?limit=100');
-      if (!response.ok) {
-        response = await fetch(`${API_BASE_URL}/api/careers?limit=100`);
-      }
+      const response = await fetch(`${API_BASE_URL}/api/careers?limit=100`);
       if (!response.ok) throw new Error('Failed to load career applications');
       const data = await response.json();
       setItems(data.applications || []);
@@ -145,10 +142,7 @@ const CareerManagement = () => {
     setJobsLoading(true);
     setError('');
     try {
-      let response = await fetch('/api/career-jobs?limit=100');
-      if (!response.ok) {
-        response = await fetch(`${API_BASE_URL}/api/career-jobs?limit=100`);
-      }
+      const response = await fetch(`${API_BASE_URL}/api/career-jobs?limit=100`);
       if (!response.ok) throw new Error('Failed to load job postings');
       const data = await response.json();
       setJobs(data.jobs || []);

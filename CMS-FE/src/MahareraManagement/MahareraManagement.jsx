@@ -47,10 +47,7 @@ const MahareraManagement = () => {
     setLoading(true);
     setError('');
     try {
-      let response = await fetch('/api/mahareras?limit=100');
-      if (!response.ok) {
-        response = await fetch(`${API_BASE_URL}/api/mahareras?limit=100`);
-      }
+      const response = await fetch(`${API_BASE_URL}/api/mahareras?limit=100`);
       if (!response.ok) throw new Error('Failed to load Maharera records');
       const data = await response.json();
       setItems(data.mahareras || []);

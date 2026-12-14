@@ -4,6 +4,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import VideoLibraryIcon from '@mui/icons-material/VideoLibrary';
 import PageShell from '../PageShell';
 import { PageHero, StatCards, EmptyState } from '../PageHero';
+import { API_BASE_URL } from '../../api/config';
 
 const emptyForm = {
   sourceType: 'local',
@@ -29,7 +30,7 @@ const VideoUploads = () => {
   const fetchVideos = async (page = 1) => {
     setLoading(true);
     try {
-      const response = await fetch(`/api/video-uploads?page=${page}&limit=20`);
+      const response = await fetch(`${API_BASE_URL}/api/video-uploads?page=${page}&limit=20`);
       const data = await response.json();
       setVideos(data.videos || []);
       setTotalPages(data.pagination?.totalPages || 1);
@@ -115,8 +116,8 @@ const VideoUploads = () => {
       }
 
       const url = editingVideo
-        ? `/api/video-uploads/${editingVideo._id}`
-        : '/api/video-uploads';
+        ? `${API_BASE_URL}/api/video-uploads/${editingVideo._id}`
+        : `${API_BASE_URL}/api/video-uploads`;
       const method = editingVideo ? 'PUT' : 'POST';
 
       const response = await fetch(url, {
@@ -142,7 +143,7 @@ const VideoUploads = () => {
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this video?')) return;
     try {
-      const response = await fetch(`/api/video-uploads/${id}`, { method: 'DELETE' });
+      const response = await fetch(`${API_BASE_URL}/api/video-uploads/${id}`, { method: 'DELETE' });
       if (response.ok) {
         fetchVideos(currentPage);
       } else {

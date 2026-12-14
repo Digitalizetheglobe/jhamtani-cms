@@ -31,10 +31,7 @@ const Awards = () => {
     setLoading(true);
     setError('');
     try {
-      let response = await fetch('/api/awards?limit=100');
-      if (!response.ok) {
-        response = await fetch(`${API_BASE_URL}/api/awards?limit=100`);
-      }
+      const response = await fetch(`${API_BASE_URL}/api/awards?limit=100`);
       if (!response.ok) throw new Error('Failed to load awards');
       const data = await response.json();
       setAwards(data.awards || []);
