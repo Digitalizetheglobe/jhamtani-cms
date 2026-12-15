@@ -7,9 +7,11 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import PageShell from '../PageShell';
 import { PageHero, StatCards, EmptyState } from '../PageHero';
 import { API_BASE_URL } from '../../api/config';
+import { usePopup } from '../../context/PopupContext';
 
 
 const Awards = () => {
+  const { showConfirm } = usePopup();
   const [awards, setAwards] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -131,7 +133,13 @@ const Awards = () => {
   };
 
   const handleDelete = async (award) => {
-    if (!window.confirm('Delete this award image?')) return;
+    const confirmed = await showConfirm({
+      title: 'Delete award',
+      message: 'Delete this award image?',
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (!confirmed) return;
     try {
       const response = await fetch(`${API_BASE_URL}/api/awards/${award._id}`, {
         method: 'DELETE',

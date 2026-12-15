@@ -6,8 +6,10 @@ import PhotoLibraryIcon from '@mui/icons-material/PhotoLibrary';
 import PageShell from '../PageShell';
 import { PageHero, StatCards, EmptyState } from '../PageHero';
 import { API_BASE_URL } from '../../api/config';
+import { usePopup } from '../../context/PopupContext';
 
 const GalleryPhotos = () => {
+  const { showConfirm, showAlert } = usePopup();
   const [photos, setPhotos] = useState([]);
   const location = useLocation();
   const [loading, setLoading] = useState(false);
@@ -60,7 +62,7 @@ const GalleryPhotos = () => {
       setCurrentPage(page);
     } catch (error) {
       console.error('Error fetching photos:', error);
-      alert(`Error fetching photos: ${error.message}`);
+      await showAlert({ title: 'Error', message: `Error fetching photos: ${error.message}`, variant: 'error' });
     } finally {
       setLoading(false);
     }
@@ -151,7 +153,7 @@ const GalleryPhotos = () => {
     const file = e.target.files[0];
     if (file) {
       if (file.size > 10 * 1024 * 1024) { // 10MB limit
-        alert('File size must be less than 10MB');
+        showAlert({ title: 'File too large', message: 'File size must be less than 10MB', variant: 'warning' });
         return;
       }
       setSelectedFile(file);
@@ -164,7 +166,7 @@ const GalleryPhotos = () => {
 
     // Check if file is selected for new uploads
     if (!editingPhoto && !selectedFile) {
-      alert('Please select an image file');
+      await showAlert({ title: 'Image required', message: 'Please select an image file', variant: 'warning' });
       return;
     }
 
@@ -176,7 +178,7 @@ const GalleryPhotos = () => {
       );
 
       if (!resolvedCategory) {
-        alert('Please select a category');
+        await showAlert({ title: 'Category required', message: 'Please select a category', variant: 'warning' });
         setLoading(false);
         return;
       }
@@ -269,17 +271,17 @@ const GalleryPhotos = () => {
         try {
           const error = await response.json();
           console.error('Error response JSON:', error);
-          alert(error.message || `Error saving photo (${response.status})`);
+          await showAlert({ title: 'Error saving photo', message: error.message || `Error saving photo (${response.status})`, variant: 'error' });
         } catch (parseError) {
           console.error('Could not parse error response:', parseError);
           const errorText = await response.text();
           console.error('Raw error response:', errorText);
-          alert(`Error saving photo (${response.status}): ${errorText}`);
+          await showAlert({ title: 'Error saving photo', message: `Error saving photo (${response.status}): ${errorText}`, variant: 'error' });
         }
       }
     } catch (error) {
       console.error('Error saving photo:', error);
-      alert('Error saving photo');
+      await showAlert({ title: 'Error', message: 'Error saving photo', variant: 'error' });
     } finally {
       setLoading(false);
     }
@@ -287,7 +289,13 @@ const GalleryPhotos = () => {
 
   // Handle delete
   const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this photo?')) {
+    const confirmed = await showConfirm({
+      title: 'Delete photo',
+      message: 'Are you sure you want to delete this photo?',
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (!confirmed) {
       return;
     }
 
@@ -299,11 +307,11 @@ const GalleryPhotos = () => {
         fetchPhotos(currentPage);
       } else {
         const error = await response.json().catch(() => ({}));
-        alert(error.message || 'Error deleting photo');
+        await showAlert({ title: 'Error deleting photo', message: error.message || 'Error deleting photo', variant: 'error' });
       }
     } catch (error) {
       console.error('Error deleting photo:', error);
-      alert('Error deleting photo');
+      await showAlert({ title: 'Error', message: 'Error deleting photo', variant: 'error' });
     }
   };
 

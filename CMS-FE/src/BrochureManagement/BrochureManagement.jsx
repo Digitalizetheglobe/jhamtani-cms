@@ -7,6 +7,7 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import PageShell from '../components/PageShell';
 import { PageHero, StatCards, EmptyState } from '../components/PageHero';
 import { API_BASE_URL } from '../api/config';
+import { usePopup } from '../context/PopupContext';
 
 const PROJECT_TITLES = ['Residential', 'Commercial', 'Studio'];
 
@@ -20,6 +21,7 @@ const emptyForm = {
 };
 
 const BrochureManagement = () => {
+  const { showConfirm } = usePopup();
   const [brochures, setBrochures] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -159,7 +161,13 @@ const BrochureManagement = () => {
   };
 
   const handleDelete = async (item) => {
-    if (!window.confirm(`Delete brochure for "${item.projectName}"?`)) return;
+    const confirmed = await showConfirm({
+      title: 'Delete brochure',
+      message: `Delete brochure for "${item.projectName}"?`,
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (!confirmed) return;
     try {
       const response = await fetch(`${API_BASE_URL}/api/brochures/${item._id}`, {
         method: 'DELETE',

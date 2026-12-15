@@ -14,8 +14,10 @@ import {
   FiMessageSquare,
   FiRotateCcw,
 } from 'react-icons/fi';
+import { usePopup } from '../context/PopupContext';
 
 const RichTextEditor = ({ value, onChange, placeholder = "Write your content here..." }) => {
+  const { showPrompt } = usePopup();
   const editorRef = useRef(null);
   const [isFocused, setIsFocused] = useState(false);
 
@@ -58,15 +60,23 @@ const RichTextEditor = ({ value, onChange, placeholder = "Write your content her
     handleInput();
   };
 
-  const addLink = () => {
-    const url = prompt('Enter URL:');
+  const addLink = async () => {
+    const url = await showPrompt({
+      title: 'Insert link',
+      message: 'Enter the URL to link to:',
+      placeholder: 'https://example.com',
+    });
     if (url) {
       execCommand('createLink', url);
     }
   };
 
-  const addImage = () => {
-    const url = prompt('Enter image URL:');
+  const addImage = async () => {
+    const url = await showPrompt({
+      title: 'Insert image',
+      message: 'Enter the image URL:',
+      placeholder: 'https://example.com/image.jpg',
+    });
     if (url) {
       insertHTML(`<img src="${url}" alt="Image" style="max-width: 100%; height: auto;" />`);
     }

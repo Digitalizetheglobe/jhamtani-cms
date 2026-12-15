@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { API_BASE_URL } from '../api/config';
 import {
   FaPlus,
@@ -15,6 +15,7 @@ import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import PageShell from '../components/PageShell';
 import { PageHero, StatCards, EmptyState } from '../components/PageHero';
+import { usePopup } from '../context/PopupContext';
 
 const STATUSES = [
   { value: 'new', label: 'New' },
@@ -23,6 +24,148 @@ const STATUSES = [
   { value: 'rejected', label: 'Rejected' },
 ];
 const JOB_TYPES = ['Full Time', 'Part Time', 'Contract', 'Internship'];
+
+const WEBSITE_DEFAULT_POSTINGS = [
+  {
+    slug: 'senior-project-architect-design-lead',
+    title: 'Senior Project Architect & Design Lead',
+    department: 'Architecture & Design',
+    location: 'Head Office – Balewadi, Pune',
+    type: 'Full Time',
+    experience: '5 - 8 Years',
+    description:
+      "Lead architectural concept detailing, master planning coordination, and aesthetic refinement across Jhamtani's premium residential and commercial developments.",
+    responsibilities: [
+      'Lead architectural concept detailing and working drawings across residential and commercial projects.',
+      'Coordinate with structural, MEP, landscape, and facade consultants for seamless execution.',
+      'Review design deliverables to uphold Jhamtani quality and aesthetic benchmarks.',
+    ],
+    requirements: [
+      'B.Arch / M.Arch from a recognized institute with COA registration.',
+      '5 - 8 years of experience in residential and commercial real estate projects.',
+      'Proficiency in AutoCAD, Revit, SketchUp, and coordination workflows.',
+    ],
+    isActive: true,
+    order: 1,
+  },
+  {
+    slug: 'assistant-manager-sales-business-development',
+    title: 'Assistant Manager – Sales & Business Development',
+    department: 'Sales & Marketing',
+    location: 'Baner / Koregaon Park NX, Pune',
+    type: 'Full Time',
+    experience: '3 - 6 Years',
+    description:
+      'Drive sales engagement for premium residential & commercial projects, nurturing customer relationships and driving high-value closures.',
+    responsibilities: [
+      'Manage end-to-end client walk-ins, site visits, and consultative sales presentations.',
+      'Build and nurture strong channel partner and direct customer relationships.',
+      'Achieve monthly booking and revenue targets while maintaining CRM hygiene.',
+    ],
+    requirements: [
+      'Graduate / MBA in Marketing or Sales with 3 - 6 years in Pune real estate.',
+      'Strong communication, negotiation, and client relationship skills.',
+      'Proven track record in residential or commercial property closures.',
+    ],
+    isActive: true,
+    order: 2,
+  },
+  {
+    slug: 'site-execution-engineer-civil-quality',
+    title: 'Site Execution Engineer (Civil & Quality)',
+    department: 'Engineering & Construction',
+    location: 'Thergaon / Ravet / Mundhwa, Pune',
+    type: 'Full Time',
+    experience: '4 - 7 Years',
+    description:
+      'Oversee day-to-day site execution, structural quality enforcement, and timeline milestones on-ground with zero compromise on safety.',
+    responsibilities: [
+      'Supervise daily civil construction activities, RCC, masonry, and finishing works.',
+      'Enforce QA/QC checklists, material testing, and EHS safety standards on site.',
+      'Track contractor progress and coordinate resources to meet project milestones.',
+    ],
+    requirements: [
+      'B.E. / B.Tech or Diploma in Civil Engineering.',
+      '4 - 7 years of hands-on high-rise residential or commercial site execution experience.',
+      'Strong knowledge of IS codes, structural drawings, and quality audit protocols.',
+    ],
+    isActive: true,
+    order: 3,
+  },
+  {
+    slug: 'customer-relationship-manager-hamesha-aapke-saath',
+    title: 'Customer Relationship Manager (Hamesha Aapke Saath)',
+    department: 'Customer Experience',
+    location: 'Head Office – Balewadi, Pune',
+    type: 'Full Time',
+    experience: '3 - 5 Years',
+    description:
+      'Champion customer delight through every milestone — from booking, demand letters, and site visits to handover and post-possession care.',
+    responsibilities: [
+      'Serve as the primary point of contact for customers from booking through possession.',
+      'Manage demand letters, payment follow-ups, agreement registrations, and bank loan coordination.',
+      'Resolve customer queries promptly and deliver seamless handover experiences.',
+    ],
+    requirements: [
+      'Graduate / Post-Graduate with 3 - 5 years in real estate CRM / customer experience.',
+      'Empathetic communication, conflict resolution, and documentation accuracy.',
+      'Familiarity with RERA timelines, ERP/CRM tools, and homebuyer processes.',
+    ],
+    isActive: true,
+    order: 4,
+  },
+  {
+    slug: 'digital-marketing-brand-communications-specialist',
+    title: 'Digital Marketing & Brand Communications Specialist',
+    department: 'Sales & Marketing',
+    location: 'Head Office – Balewadi, Pune',
+    type: 'Full Time',
+    experience: '2 - 5 Years',
+    description:
+      'Build brand resonance through digital campaigns, performance marketing, content storytelling, and high-impact real estate brand activations.',
+    responsibilities: [
+      'Plan and optimize performance marketing campaigns across Meta, Google, and LinkedIn.',
+      'Craft compelling brand storytelling, social content calendars, and campaign collateral.',
+      'Track lead quality, CPL/ROI metrics, and coordinate with creative and sales teams.',
+    ],
+    requirements: [
+      'Bachelor’s degree in Marketing, Mass Communication, or related discipline.',
+      '2 - 5 years of experience in digital marketing, ideally in real estate or lifestyle brands.',
+      'Hands-on expertise with Meta Ads Manager, Google Ads, GA4, and content strategy.',
+    ],
+    isActive: true,
+    order: 5,
+  },
+  {
+    slug: 'talent-development-hr-executive-shakti-edge',
+    title: 'Talent Development & HR Executive (Shakti Edge)',
+    department: 'Human Resources',
+    location: 'Head Office – Balewadi, Pune',
+    type: 'Full Time',
+    experience: '2 - 4 Years',
+    description:
+      'Power people development, employee engagement initiatives, and the Shakti Edge learning academy to nurture talent across every department.',
+    responsibilities: [
+      'Coordinate end-to-end talent acquisition, onboarding, and induction programs.',
+      'Design and execute Shakti Edge training calendars and capability-building workshops.',
+      'Drive employee engagement activities, HR operations, and performance review cycles.',
+    ],
+    requirements: [
+      'MBA / PGDM in HR or equivalent qualification.',
+      '2 - 4 years of HR generalist and learning & development experience.',
+      'Strong interpersonal skills, structured coordination, and people-first mindset.',
+    ],
+    isActive: true,
+    order: 6,
+  },
+];
+
+const normalizePosition = (value) =>
+  String(value || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[–—]/g, '-')
+    .replace(/\s+/g, ' ');
 
 const emptyApplicationForm = {
   positionApplyingFor: '',
@@ -93,6 +236,7 @@ const ListFieldEditor = ({ label, items, onChange, placeholder }) => (
 );
 
 const CareerManagement = () => {
+  const { showConfirm, showAlert } = usePopup();
   const [activeTab, setActiveTab] = useState('applications');
 
   const [items, setItems] = useState([]);
@@ -100,6 +244,7 @@ const CareerManagement = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
+  const [filterPosition, setFilterPosition] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -115,6 +260,7 @@ const CareerManagement = () => {
   const [editingJob, setEditingJob] = useState(null);
   const [jobFormData, setJobFormData] = useState(emptyJobForm);
   const [jobSaving, setJobSaving] = useState(false);
+  const [syncingDefaults, setSyncingDefaults] = useState(false);
 
   const formatUrl = (url) => {
     if (!url) return '';
@@ -126,7 +272,7 @@ const CareerManagement = () => {
     setLoading(true);
     setError('');
     try {
-      const response = await fetch(`${API_BASE_URL}/api/careers?limit=100`);
+      const response = await fetch(`${API_BASE_URL}/api/careers?limit=1000`);
       if (!response.ok) throw new Error('Failed to load career applications');
       const data = await response.json();
       setItems(data.applications || []);
@@ -142,7 +288,7 @@ const CareerManagement = () => {
     setJobsLoading(true);
     setError('');
     try {
-      const response = await fetch(`${API_BASE_URL}/api/career-jobs?limit=100`);
+      const response = await fetch(`${API_BASE_URL}/api/career-jobs?limit=200`);
       if (!response.ok) throw new Error('Failed to load job postings');
       const data = await response.json();
       setJobs(data.jobs || []);
@@ -352,7 +498,13 @@ const CareerManagement = () => {
   };
 
   const handleDelete = async (item) => {
-    if (!window.confirm(`Delete application from "${item.fullName}"?`)) return;
+    const confirmed = await showConfirm({
+      title: 'Delete application',
+      message: `Delete application from "${item.fullName}"?`,
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (!confirmed) return;
     try {
       const response = await fetch(`${API_BASE_URL}/api/careers/${item._id}`, {
         method: 'DELETE',
@@ -365,7 +517,13 @@ const CareerManagement = () => {
   };
 
   const handleJobDelete = async (job) => {
-    if (!window.confirm(`Delete job "${job.title}"?`)) return;
+    const confirmed = await showConfirm({
+      title: 'Delete job posting',
+      message: `Delete job "${job.title}"?`,
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (!confirmed) return;
     try {
       const response = await fetch(`${API_BASE_URL}/api/career-jobs/${job._id}`, {
         method: 'DELETE',
@@ -394,6 +552,73 @@ const CareerManagement = () => {
     }
   };
 
+  const missingDefaultPostings = useMemo(
+    () =>
+      WEBSITE_DEFAULT_POSTINGS.filter(
+        (def) =>
+          !jobs.some(
+            (job) =>
+              job.slug === def.slug ||
+              normalizePosition(job.title) === normalizePosition(def.title)
+          )
+      ),
+    [jobs]
+  );
+
+  const postingOptions = useMemo(() => {
+    const map = new Map();
+    const addTitle = (rawTitle) => {
+      const title = String(rawTitle || '').trim();
+      if (!title) return;
+      const key = normalizePosition(title);
+      if (!map.has(key)) {
+        map.set(key, { key, title, count: 0 });
+      }
+    };
+
+    jobs.forEach((job) => addTitle(job.title));
+    WEBSITE_DEFAULT_POSTINGS.forEach((job) => addTitle(job.title));
+    items.forEach((item) => addTitle(item.positionApplyingFor));
+
+    items.forEach((item) => {
+      const key = normalizePosition(item.positionApplyingFor);
+      if (key && map.has(key)) {
+        map.get(key).count += 1;
+      }
+    });
+
+    return Array.from(map.values());
+  }, [jobs, items]);
+
+  const handleSyncDefaultPostings = async () => {
+    if (missingDefaultPostings.length === 0) return;
+    setSyncingDefaults(true);
+    setError('');
+    try {
+      for (const job of missingDefaultPostings) {
+        const response = await fetch(`${API_BASE_URL}/api/career-jobs`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(job),
+        });
+        if (!response.ok) {
+          const data = await response.json().catch(() => ({}));
+          throw new Error(data.message || `Failed to sync "${job.title}"`);
+        }
+      }
+      await fetchJobs();
+      await showAlert({
+        title: 'Postings synced',
+        message: `Added ${missingDefaultPostings.length} website job posting(s) to CMS.`,
+        variant: 'success',
+      });
+    } catch (err) {
+      setError(err.message || 'Failed to sync default postings');
+    } finally {
+      setSyncingDefaults(false);
+    }
+  };
+
   const filtered = items.filter((item) => {
     const q = searchTerm.toLowerCase();
     const matchesSearch =
@@ -402,8 +627,11 @@ const CareerManagement = () => {
       (item.email || '').toLowerCase().includes(q) ||
       (item.phone || '').toLowerCase().includes(q) ||
       (item.positionApplyingFor || '').toLowerCase().includes(q);
+    const matchesPosition =
+      filterPosition === 'all' ||
+      normalizePosition(item.positionApplyingFor) === normalizePosition(filterPosition);
     const matchesStatus = filterStatus === 'all' || item.status === filterStatus;
-    return matchesSearch && matchesStatus;
+    return matchesSearch && matchesPosition && matchesStatus;
   });
 
   const filteredJobs = jobs.filter((job) => {
@@ -530,7 +758,7 @@ const CareerManagement = () => {
         {activeTab === 'applications' ? (
           <>
             <div className="cms-card p-4 sm:p-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div className="relative">
                   <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
                   <input
@@ -541,6 +769,19 @@ const CareerManagement = () => {
                     className="cms-input pl-10"
                   />
                 </div>
+                <select
+                  value={filterPosition}
+                  onChange={(e) => setFilterPosition(e.target.value)}
+                  aria-label="Filter by job posting"
+                  className="cms-input cursor-pointer"
+                >
+                  <option value="all">All postings ({items.length})</option>
+                  {postingOptions.map((opt) => (
+                    <option key={opt.key} value={opt.title}>
+                      {opt.title} ({opt.count})
+                    </option>
+                  ))}
+                </select>
                 <select
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value)}
@@ -561,7 +802,7 @@ const CareerManagement = () => {
                 icon={WorkOutlineIcon}
                 title="No applications yet"
                 message={
-                  searchTerm || filterStatus !== 'all'
+                  searchTerm || filterPosition !== 'all' || filterStatus !== 'all'
                     ? 'Nothing matches these filters.'
                     : 'Career applications will appear here.'
                 }
@@ -679,6 +920,24 @@ const CareerManagement = () => {
                   <option value="inactive">Inactive only</option>
                 </select>
               </div>
+              {missingDefaultPostings.length > 0 && (
+                <div className="mt-3 pt-3 border-t border-[#C5A880]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <p className="text-xs text-[#5B584C]">
+                    {missingDefaultPostings.length} hardcoded website posting(s) are not yet in the database.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleSyncDefaultPostings}
+                    disabled={syncingDefaults}
+                    className="cms-btn-outline !px-4 !py-2 disabled:opacity-50"
+                  >
+                    <FaPlus className="w-3 h-3" />
+                    {syncingDefaults
+                      ? 'Syncing...'
+                      : `Add website postings (${missingDefaultPostings.length})`}
+                  </button>
+                </div>
+              )}
             </div>
 
             {filteredJobs.length === 0 ? (
@@ -794,6 +1053,7 @@ const CareerManagement = () => {
                 </label>
                 <input
                   type="text"
+                  list="career-position-options"
                   value={formData.positionApplyingFor}
                   onChange={(e) =>
                     setFormData({ ...formData, positionApplyingFor: e.target.value })
@@ -802,6 +1062,11 @@ const CareerManagement = () => {
                   placeholder="e.g. Assistant Manager – Sales & Business Development"
                   required
                 />
+                <datalist id="career-position-options">
+                  {postingOptions.map((opt) => (
+                    <option key={opt.key} value={opt.title} />
+                  ))}
+                </datalist>
               </div>
 
               <div>

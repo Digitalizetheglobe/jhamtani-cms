@@ -24,8 +24,10 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import SendIcon from '@mui/icons-material/Send';
 import { API_BASE_URL } from '../../api/config';
+import { usePopup } from '../../context/PopupContext';
 
 const EmailTemplateManagement = () => {
+  const { showAlert } = usePopup();
   const [templates, setTemplates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -130,7 +132,7 @@ const EmailTemplateManagement = () => {
         }),
       });
       if (!response.ok) throw new Error('Failed to send test email');
-      alert('Test email sent successfully');
+      await showAlert({ title: 'Email sent', message: 'Test email sent successfully', variant: 'success' });
       closeTestDialog();
     } catch (err) {
       setError(err.message);

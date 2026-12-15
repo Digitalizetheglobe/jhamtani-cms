@@ -5,6 +5,7 @@ import VideoLibraryIcon from '@mui/icons-material/VideoLibrary';
 import PageShell from '../PageShell';
 import { PageHero, StatCards, EmptyState } from '../PageHero';
 import { API_BASE_URL } from '../../api/config';
+import { usePopup } from '../../context/PopupContext';
 
 const emptyForm = {
   sourceType: 'local',
@@ -17,6 +18,7 @@ const emptyForm = {
 };
 
 const VideoUploads = () => {
+  const { showConfirm, showAlert } = usePopup();
   const [videos, setVideos] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
@@ -77,7 +79,7 @@ const VideoUploads = () => {
     const file = e.target.files[0];
     if (!file) return;
     if (file.size > 500 * 1024 * 1024) {
-      alert('File size must be less than 500MB');
+      showAlert({ title: 'File too large', message: 'File size must be less than 500MB', variant: 'warning' });
       return;
     }
     setSelectedFile(file);
@@ -87,15 +89,15 @@ const VideoUploads = () => {
     e.preventDefault();
 
     if (formData.sourceType === 'youtube' && !formData.youtubeUrl.trim()) {
-      alert('Please enter a YouTube URL');
+      showAlert({ title: 'YouTube URL required', message: 'Please enter a YouTube URL', variant: 'warning' });
       return;
     }
     if (formData.sourceType === 'local' && !editingVideo && !selectedFile) {
-      alert('Please choose a local video file');
+      showAlert({ title: 'Video file required', message: 'Please choose a local video file', variant: 'warning' });
       return;
     }
     if (formData.sourceType === 'local' && editingVideo && !selectedFile && !editingVideo.videoUrl) {
-      alert('Please choose a local video file');
+      showAlert({ title: 'Video file required', message: 'Please choose a local video file', variant: 'warning' });
       return;
     }
 
@@ -130,28 +132,34 @@ const VideoUploads = () => {
         fetchVideos(currentPage);
       } else {
         const error = await response.json();
-        alert(error.message || 'Error saving video');
+        await showAlert({ title: 'Error saving video', message: error.message || 'Error saving video', variant: 'error' });
       }
     } catch (error) {
       console.error('Error saving video:', error);
-      alert('Error saving video');
+      await showAlert({ title: 'Error', message: 'Error saving video', variant: 'error' });
     } finally {
       setLoading(false);
     }
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this video?')) return;
+    const confirmed = await showConfirm({
+      title: 'Delete video',
+      message: 'Are you sure you want to delete this video?',
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (!confirmed) return;
     try {
       const response = await fetch(`${API_BASE_URL}/api/video-uploads/${id}`, { method: 'DELETE' });
       if (response.ok) {
         fetchVideos(currentPage);
       } else {
-        alert('Error deleting video');
+        await showAlert({ title: 'Error', message: 'Error deleting video', variant: 'error' });
       }
     } catch (error) {
       console.error('Error deleting video:', error);
-      alert('Error deleting video');
+      await showAlert({ title: 'Error', message: 'Error deleting video', variant: 'error' });
     }
   };
 

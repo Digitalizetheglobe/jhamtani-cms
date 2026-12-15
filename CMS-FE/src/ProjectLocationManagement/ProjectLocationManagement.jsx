@@ -6,6 +6,7 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import PageShell from '../components/PageShell';
 import { PageHero, StatCards, EmptyState } from '../components/PageHero';
 import { API_BASE_URL } from '../api/config';
+import { usePopup } from '../context/PopupContext';
 
 const PROJECT_TYPES = ['Residential', 'Commercial', 'Studio'];
 
@@ -19,6 +20,7 @@ const emptyForm = {
 };
 
 const ProjectLocationManagement = () => {
+  const { showConfirm } = usePopup();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -143,7 +145,13 @@ const ProjectLocationManagement = () => {
   };
 
   const handleDelete = async (item) => {
-    if (!window.confirm(`Delete location for "${item.projectName}"?`)) return;
+    const confirmed = await showConfirm({
+      title: 'Delete location',
+      message: `Delete location for "${item.projectName}"?`,
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (!confirmed) return;
     try {
       const response = await fetch(`${API_BASE_URL}/api/project-locations/${item._id}`, {
         method: 'DELETE',

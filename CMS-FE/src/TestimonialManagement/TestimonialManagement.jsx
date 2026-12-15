@@ -6,8 +6,10 @@ import FormatQuoteIcon from '@mui/icons-material/FormatQuote';
 import PageShell from '../components/PageShell';
 import { PageHero, StatCards, EmptyState } from '../components/PageHero';
 import { API_BASE_URL } from '../api/config';
+import { usePopup } from '../context/PopupContext';
 
 const TestimonialManagement = () => {
+  const { showConfirm } = usePopup();
   const [testimonials, setTestimonials] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -164,7 +166,13 @@ const TestimonialManagement = () => {
 
   // Delete testimonial
   const handleDelete = async (id) => {
-    if (window.confirm('Are you sure you want to delete this testimonial?')) {
+    const confirmed = await showConfirm({
+      title: 'Delete testimonial',
+      message: 'Are you sure you want to delete this testimonial?',
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (confirmed) {
       try {
         const response = await fetch(`${API_BASE_URL}/api/testimonials/${id}`, {
           method: 'DELETE'

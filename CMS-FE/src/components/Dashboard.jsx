@@ -15,8 +15,10 @@ import {
 import { useNavigate } from "react-router-dom";
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { usePopup } from '../context/PopupContext';
 
 const Dashboard = () => {
+  const { showAlert } = usePopup();
   const [showForm, setShowForm] = useState(false);
   const navigate = useNavigate();
   const [battalions, setBattalions] = useState([]);
@@ -215,10 +217,10 @@ const Dashboard = () => {
           batchYear: new Date().getFullYear(),
         });
       } else {
-        window.alert(result.message || "Failed to create cadet");
+        await showAlert({ title: 'Failed', message: result.message || "Failed to create cadet", variant: 'error' });
       }
     } catch (error) {
-      window.alert("Error creating cadet");
+      await showAlert({ title: 'Error', message: "Error creating cadet", variant: 'error' });
       console.error("Error:", error);
     }
   };

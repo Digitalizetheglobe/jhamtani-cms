@@ -6,6 +6,7 @@ import "./index.css";
 import UserProvider from "./context/UserContext";
 import AlertProvider from "./context/AlertContext";
 import AdminAuthProvider from "./context/AdminAuthContext";
+import PopupProvider from "./context/PopupContext";
 import Hooks from "./hooks/Hooks";
 
 const jhamtaniTheme = createTheme({
@@ -111,8 +112,10 @@ ReactDOM.createRoot(document.getElementById("root")).render(
       <AlertProvider>
         <UserProvider>
           <AdminAuthProvider>
-            <App />
-            <Hooks />
+            <PopupProvider>
+              <App />
+              <Hooks />
+            </PopupProvider>
           </AdminAuthProvider>
         </UserProvider>
       </AlertProvider>

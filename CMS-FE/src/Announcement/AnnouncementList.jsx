@@ -8,8 +8,10 @@ import CampaignIcon from '@mui/icons-material/Campaign';
 import PageShell from '../components/PageShell';
 import { PageHero, StatCards, EmptyState } from '../components/PageHero';
 import { API_BASE_URL } from '../api/config';
+import { usePopup } from '../context/PopupContext';
 
 const AnnouncementList = () => {
+  const { showConfirm } = usePopup();
   const [announcements, setAnnouncements] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
@@ -77,7 +79,13 @@ const AnnouncementList = () => {
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm('Are you sure you want to delete this announcement?')) {
+    const confirmed = await showConfirm({
+      title: 'Delete announcement',
+      message: 'Are you sure you want to delete this announcement?',
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (confirmed) {
       try {
         await axios.delete(`${API_BASE_URL}/api/announcements/${id}`);
         setAnnouncements(prev => prev.filter(ann => ann._id !== id));

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useAlert } from "../hooks/Hooks";
+import { usePopup } from "../context/PopupContext";
 
 function Edit() {
   const [formData, setFormData] = useState({ username: "", password: "" });
@@ -7,6 +8,7 @@ function Edit() {
   const [isLoading, setIsLoading] = useState(false);
 //main chamnse axzxc
   const { dispatchAlert } = useAlert();
+  const { showAlert } = usePopup();
 
   const handleSubmit = async (e) => {
     const token = JSON.parse(localStorage.getItem("user")).token
@@ -89,7 +91,7 @@ function Edit() {
             onChange={handleChange}
           />
           <button
-            onClick={() => alert("Hehe")}
+            onClick={() => showAlert({ title: 'Saved', message: 'Profile changes submitted.', variant: 'info' })}
             className=" right-10 bg-red-700 text-white font-medium text-lg px-5 h-10 w-28 rounded-3xl"
             type="submit"
           >

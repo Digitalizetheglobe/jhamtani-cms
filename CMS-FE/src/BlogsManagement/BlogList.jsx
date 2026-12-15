@@ -5,8 +5,10 @@ import CircularProgress from '@mui/material/CircularProgress';
 import PageShell from '../components/PageShell';
 import { PageHero, StatCards, EmptyState } from '../components/PageHero';
 import { API_BASE_URL } from '../api/config';
+import { usePopup } from '../context/PopupContext';
 
 const BlogList = () => {
+  const { showConfirm, showAlert } = usePopup();
   const navigate = useNavigate();
   const [blogs, setBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -53,7 +55,13 @@ const BlogList = () => {
 
   // Handle blog deletion
   const handleDelete = async (blogId) => {
-    if (window.confirm('Are you sure you want to delete this blog?')) {
+    const confirmed = await showConfirm({
+      title: 'Delete blog',
+      message: 'Are you sure you want to delete this blog?',
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (confirmed) {
       try {
         const response = await fetch(`${API_BASE_URL}/api/blogs/${blogId}`, {
           method: 'DELETE',
@@ -61,13 +69,13 @@ const BlogList = () => {
 
         if (response.ok) {
           setBlogs(blogs.filter(blog => blog._id !== blogId));
-          alert('Blog deleted successfully!');
+          await showAlert({ title: 'Blog deleted', message: 'Blog deleted successfully!', variant: 'success' });
         } else {
           throw new Error('Failed to delete blog');
         }
       } catch (err) {
         console.error('Error deleting blog:', err);
-        alert('Failed to delete blog');
+        await showAlert({ title: 'Delete failed', message: 'Failed to delete blog', variant: 'error' });
       }
     }
   };

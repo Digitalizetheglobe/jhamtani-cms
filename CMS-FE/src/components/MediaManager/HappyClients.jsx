@@ -4,8 +4,10 @@ import CircularProgress from '@mui/material/CircularProgress';
 import PageShell from '../PageShell';
 import { PageHero, StatCards, EmptyState } from '../PageHero';
 import { API_BASE_URL } from '../../api/config';
+import { usePopup } from '../../context/PopupContext';
 
 const HappyClients = () => {
+  const { showConfirm, showAlert } = usePopup();
   const [clients, setClients] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
@@ -47,7 +49,7 @@ const HappyClients = () => {
       setCurrentPage(page);
     } catch (error) {
       console.error('Error fetching clients:', error);
-      alert(`Error fetching clients: ${error.message}`);
+      await showAlert({ title: 'Error', message: `Error fetching clients: ${error.message}`, variant: 'error' });
     } finally {
       setLoading(false);
     }
@@ -63,7 +65,7 @@ const HappyClients = () => {
     const file = e.target.files[0];
     if (file) {
       if (file.size > 5 * 1024 * 1024) { // 5MB limit
-        alert('File size must be less than 5MB');
+        showAlert({ title: 'File too large', message: 'File size must be less than 5MB', variant: 'warning' });
         return;
       }
       setSelectedFile(file);
@@ -109,7 +111,7 @@ const HappyClients = () => {
     e.preventDefault();
 
     if (!editingClient && !selectedFile) {
-      alert('Please select an image file');
+      await showAlert({ title: 'Image required', message: 'Please select an image file', variant: 'warning' });
       return;
     }
 
@@ -142,15 +144,19 @@ const HappyClients = () => {
 
         resetFormState();
         fetchClients(currentPage);
-        alert(editingClient ? 'Client updated successfully!' : 'Client added successfully!');
+        await showAlert({
+          title: editingClient ? 'Client updated' : 'Client added',
+          message: editingClient ? 'Client updated successfully!' : 'Client added successfully!',
+          variant: 'success',
+        });
       } else {
         const error = await response.json();
         console.error('Error response:', error);
-        alert(error.message || `Error saving client (${response.status})`);
+        await showAlert({ title: 'Error saving client', message: error.message || `Error saving client (${response.status})`, variant: 'error' });
       }
     } catch (error) {
       console.error('Error saving client:', error);
-      alert(`Error saving client: ${error.message}`);
+      await showAlert({ title: 'Error saving client', message: `Error saving client: ${error.message}`, variant: 'error' });
     } finally {
       setLoading(false);
     }
@@ -159,7 +165,7 @@ const HappyClients = () => {
   // Handle image-only upload
   const handleImageOnlySubmit = async () => {
     if (!selectedFile) {
-      alert('Please select an image first');
+      await showAlert({ title: 'Image required', message: 'Please select an image first', variant: 'warning' });
       return;
     }
 
@@ -183,15 +189,15 @@ const HappyClients = () => {
 
         resetFormState();
         fetchClients(currentPage);
-        alert('Image uploaded successfully!');
+        await showAlert({ title: 'Image uploaded', message: 'Image uploaded successfully!', variant: 'success' });
       } else {
         const error = await response.json();
         console.error('Error response:', error);
-        alert(error.message || `Error uploading image (${response.status})`);
+        await showAlert({ title: 'Upload failed', message: error.message || `Error uploading image (${response.status})`, variant: 'error' });
       }
     } catch (error) {
       console.error('Error uploading image:', error);
-      alert(`Error uploading image: ${error.message}`);
+      await showAlert({ title: 'Upload failed', message: `Error uploading image: ${error.message}`, variant: 'error' });
     } finally {
       setLoading(false);
     }
@@ -199,7 +205,13 @@ const HappyClients = () => {
 
   // Handle delete
   const handleDelete = async (id) => {
-    if (window.confirm('Are you sure you want to delete this client?')) {
+    const confirmed = await showConfirm({
+      title: 'Delete client',
+      message: 'Are you sure you want to delete this client?',
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (confirmed) {
       try {
         const response = await fetch(`${API_BASE_URL}/api/happy-clients/${id}`, {
           method: 'DELETE'
@@ -207,14 +219,14 @@ const HappyClients = () => {
 
         if (response.ok) {
           fetchClients(currentPage);
-          alert('Client deleted successfully!');
+          await showAlert({ title: 'Client deleted', message: 'Client deleted successfully!', variant: 'success' });
         } else {
           const error = await response.json();
-          alert(error.message || 'Error deleting client');
+          await showAlert({ title: 'Error deleting client', message: error.message || 'Error deleting client', variant: 'error' });
         }
       } catch (error) {
         console.error('Error deleting client:', error);
-        alert(`Error deleting client: ${error.message}`);
+        await showAlert({ title: 'Error deleting client', message: `Error deleting client: ${error.message}`, variant: 'error' });
       }
     }
   };

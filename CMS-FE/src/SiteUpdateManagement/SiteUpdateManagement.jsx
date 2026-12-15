@@ -6,6 +6,7 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import PageShell from '../components/PageShell';
 import { PageHero, StatCards, EmptyState } from '../components/PageHero';
 import { API_BASE_URL } from '../api/config';
+import { usePopup } from '../context/PopupContext';
 
 const PROJECT_CATEGORIES = ['Residential', 'Commercial', 'Studio'];
 
@@ -22,6 +23,7 @@ const emptyForm = {
 };
 
 const SiteUpdateManagement = () => {
+  const { showConfirm } = usePopup();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -170,7 +172,13 @@ const SiteUpdateManagement = () => {
   };
 
   const handleDelete = async (item) => {
-    if (!window.confirm(`Delete site update "${item.title}"?`)) return;
+    const confirmed = await showConfirm({
+      title: 'Delete site update',
+      message: `Delete site update "${item.title}"?`,
+      confirmText: 'Delete',
+      variant: 'danger',
+    });
+    if (!confirmed) return;
     try {
       const response = await fetch(`${API_BASE_URL}/api/site-updates/${item._id}`, {
         method: 'DELETE',
